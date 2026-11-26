@@ -29,7 +29,7 @@ A finalização solicita nome, CPF, e-mail, endereço e pagamento. Use dados fic
 - loja/forms.py — validação dos dados do cliente, entrega e pagamento.
 - loja/servicos.py — cadastro, busca, cálculo e gravação de pedidos.
 - loja/api.py — endpoints JSON para integração.
-- loja/static/estilo.css e imagens/ — apresentação responsiva e imagens locais.
+- loja/static/estilo.css e loja/imagens/ — apresentação responsiva e imagens locais.
 - loja/tests.py — testes de cadastro, busca, compra, validação e carrinho.
 
 ## Persistência
@@ -50,7 +50,7 @@ Envie JSON com Content-Type: application/json. Todos os preços estão em centav
 
 ### Exemplo de cadastro
 
-Copie três arquivos de imagem para imagens/ ou use os existentes. O endpoint valida os nomes, a existência e a distinção dos três caminhos.
+Copie três arquivos de imagem para loja/imagens/ ou use os existentes. O endpoint valida os nomes, a existência e a distinção dos três caminhos.
 
 ```json
 {"nome":"Prisma Touring","descricao":"Sedã grafite com câmbio automático.","categoria":"Sedã","preco":13500000,"imagens":["/imagens/veiculo-1-1.webp","/imagens/veiculo-1-2.webp","/imagens/veiculo-1-3.webp"]}

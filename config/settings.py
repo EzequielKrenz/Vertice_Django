@@ -2,6 +2,7 @@ from pathlib import Path
 import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+IMAGENS_DIR = BASE_DIR / "loja" / "imagens"
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "vertice-somente-para-demonstracao-local")
 DEBUG = True
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]

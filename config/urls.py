@@ -15,4 +15,4 @@ urlpatterns = [
     path("api/produtos/<int:pk>", api.produto),
     path("api/carrinho", api.carrinho),
     path("api/pedidos", api.pedidos),
-] + static("/imagens/", document_root=settings.BASE_DIR / "imagens")
+] + static("/imagens/", document_root=settings.IMAGENS_DIR)

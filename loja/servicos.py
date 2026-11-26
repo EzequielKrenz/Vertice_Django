@@ -30,7 +30,7 @@ def cadastrar(d):
     if not isinstance(imagens, list) or len(imagens) != 3:
         raise ValueError("Informe três imagens locais diferentes.")
     for caminho in imagens:
-        if not isinstance(caminho, str) or not re.fullmatch(r"/imagens/[\w-]+\.(webp|png|jpe?g)", caminho, re.I) or not (settings.BASE_DIR / caminho[1:]).is_file():
+        if not isinstance(caminho, str) or not re.fullmatch(r"/imagens/[\w-]+\.(webp|png|jpe?g)", caminho, re.I) or not (settings.IMAGENS_DIR / caminho.removeprefix("/imagens/")).is_file():
             raise ValueError("Imagem local inválida.")
     if len(set(imagens)) != 3:
         raise ValueError("As imagens devem ser diferentes.")
