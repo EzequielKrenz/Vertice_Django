@@ -1,0 +1,3 @@
+{% load moeda %}<div class="grade">{% for p in produtos %}
+<a class="card" href="{% url 'detalhe' p.id %}"><img src="{{ p.img1 }}" alt="{{ p.nome }} visto de frente"><div class="cardtexto"><small>{{ p.categoria }}</small><h3>{{ p.nome }}</h3><p>{{ p.preco|reais }} <span aria-hidden="true">↗</span></p></div></a>
+{% empty %}<p>Nenhum veículo encontrado. <a href="{% url 'catalogo' %}">Ver catálogo completo</a></p>{% endfor %}</div>

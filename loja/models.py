@@ -1,0 +1,37 @@
+from django.db import models
+
+
+class Produto(models.Model):
+    nome = models.CharField(max_length=120)
+    descricao = models.TextField()
+    categoria = models.CharField(max_length=50)
+    preco = models.PositiveBigIntegerField()  # Centavos
+    img1 = models.CharField(max_length=200)
+    img2 = models.CharField(max_length=200)
+    img3 = models.CharField(max_length=200)
+
+    @property
+    def imagens(self):
+        return [self.img1, self.img2, self.img3]
+
+
+class Pedido(models.Model):
+    criado_em = models.DateTimeField(auto_now_add=True)
+    nome = models.CharField(max_length=120)
+    email = models.EmailField()
+    cpf = models.CharField(max_length=11)
+    endereco = models.JSONField()
+    pagamento = models.CharField(max_length=10)
+    parcelas = models.PositiveSmallIntegerField()
+    total = models.PositiveBigIntegerField()
+
+
+class ItemPedido(models.Model):
+    pedido = models.ForeignKey(Pedido, related_name="itens", on_delete=models.CASCADE)
+    produto = models.ForeignKey(Produto, on_delete=models.PROTECT)
+    nome = models.CharField(max_length=120)
+    quantidade = models.PositiveSmallIntegerField()
+    preco_unitario = models.PositiveBigIntegerField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["pedido", "produto"], name="um_produto_por_pedido")]

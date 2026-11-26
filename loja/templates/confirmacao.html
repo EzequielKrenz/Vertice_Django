@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% load moeda %}{% block title %}Pedido confirmado · Vértice{% endblock %}{% block content %}
+<section class="wrap secao"><h1>Pedido confirmado</h1><p>Seu pedido <b>#{{ pedido.pk }}</b> foi registrado.</p><p class="preco">{{ pedido.total|reais }}</p><p>{{ pedido.pagamento }} · {{ pedido.parcelas }} parcela{{ pedido.parcelas|pluralize:"s" }}</p><a class="botao" href="{% url 'catalogo' %}">Voltar ao catálogo</a></section>{% endblock %}
