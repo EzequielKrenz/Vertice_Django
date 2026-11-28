@@ -21,15 +21,23 @@ A página inicial apresenta os destaques e leva ao catálogo. Pesquise por nome 
 
 A finalização solicita nome, CPF, e-mail, endereço e pagamento. Use dados fictícios no teste. CPF de exemplo: 529.982.247-25. Pix e boleto são à vista. Cartão admite de 1 a 12 parcelas simuladas. A entrega é gratuita. O servidor verifica o CPF, os campos obrigatórios, o CEP, a UF, os tipos e as quantidades. O preço oficial vem do banco. O pedido e seus itens são gravados em uma única transação.
 
+## Enviar apenas o frontend
+
+A pasta `frontend/` reúne os templates, o CSS e as imagens. O backend Django fica em `config/` e `loja/`, com o banco SQLite na raiz.
+
+Com o banco já migrado, execute `py manage.py exportar_frontend` na raiz. Envie somente o arquivo `frontend.zip`. Quem receber pode extrair o ZIP e abrir `index.html` diretamente no navegador, sem instalar Python.
+
+O ZIP contém a página inicial, o catálogo e as páginas dos veículos com suas imagens. Busca, carrinho e checkout continuam disponíveis na aplicação Django. O pacote inclui os dados públicos do catálogo no momento da exportação.
+
 ## Estrutura
 
 - config/settings.py e config/urls.py — configurações locais e rotas.
 - loja/models.py e loja/migrations/ — tabelas e carga inicial do catálogo.
-- loja/views.py e loja/templates/ — navegação, sessão e formulários HTML.
+- loja/views.py e frontend/templates/ — navegação, sessão e formulários HTML.
 - loja/forms.py — validação dos dados do cliente, entrega e pagamento.
 - loja/servicos.py — cadastro, busca, cálculo e gravação de pedidos.
 - loja/api.py — endpoints JSON para integração.
-- loja/static/estilo.css e loja/imagens/ — apresentação responsiva e imagens locais.
+- frontend/static/estilo.css e frontend/imagens/ — apresentação responsiva e imagens locais.
 - loja/tests.py — testes de cadastro, busca, compra, validação e carrinho.
 
 ## Persistência
@@ -50,7 +58,7 @@ Envie JSON com Content-Type: application/json. Todos os preços estão em centav
 
 ### Exemplo de cadastro
 
-Copie três arquivos de imagem para loja/imagens/ ou use os existentes. O endpoint valida os nomes, a existência e a distinção dos três caminhos.
+Copie três arquivos de imagem para frontend/imagens/ ou use os existentes. O endpoint valida os nomes, a existência e a distinção dos três caminhos.
 
 ```json
 {"nome":"Prisma Touring","descricao":"Sedã grafite com câmbio automático.","categoria":"Sedã","preco":13500000,"imagens":["/imagens/veiculo-1-1.webp","/imagens/veiculo-1-2.webp","/imagens/veiculo-1-3.webp"]}

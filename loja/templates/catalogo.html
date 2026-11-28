@@ -1,3 +1,0 @@
-{% extends 'base.html' %}{% block title %}Catálogo · Vértice{% endblock %}{% block content %}
-<section class="wrap secao"><h1>Catálogo de veículos</h1><form class="busca" method="get" action="{% url 'catalogo' %}"><label for="q">Buscar por modelo ou categoria</label><div><input type="search" name="q" id="q" value="{{ termo }}" placeholder="Ex.: Prisma ou SUV"><button>Buscar</button></div></form>
-{% include 'cards.html' %}</section>{% endblock %}
