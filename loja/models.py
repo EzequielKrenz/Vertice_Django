@@ -24,6 +24,8 @@ class Pedido(models.Model):
     pagamento = models.CharField(max_length=10)
     parcelas = models.PositiveSmallIntegerField()
     total = models.PositiveBigIntegerField()
+    pagamento_confirmado_em = models.DateTimeField(null=True, blank=True)
+    referencia_sessao = models.CharField(max_length=64, blank=True, db_index=True)
 
 
 class ItemPedido(models.Model):

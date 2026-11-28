@@ -1,6 +1,6 @@
 {% load static %}<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}Vértice Veículos{% endblock %}</title><link rel="stylesheet" href="{% static 'estilo.css' %}"></head>
 <body><a class="salto" href="#conteudo">Ir para o conteúdo</a>
-<header><div class="wrap topo"><a class="marca" href="{% url 'inicio' %}" aria-label="Vértice Veículos, início"><i></i> VÉRTICE</a><nav aria-label="Navegação principal"><a href="{% url 'catalogo' %}">Catálogo</a>{% if not vitrine_estatica %}<a class="navcart" href="{% url 'carrinho' %}">Carrinho</a>{% endif %}</nav></div></header>
+<header><div class="wrap topo"><a class="marca" href="{% url 'inicio' %}" aria-label="Vértice Veículos, início"><i></i> VÉRTICE</a><nav aria-label="Navegação principal"><a href="{% url 'catalogo' %}">Catálogo</a>{% if not vitrine_estatica %}<a href="{% url 'historico' %}">Meus pedidos</a><a class="navcart" href="{% url 'carrinho' %}">Carrinho</a>{% endif %}</nav></div></header>
 <main id="conteudo">{% for message in messages %}<div class="wrap aviso" role="status">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
 <footer><div class="wrap rodape"><b>VÉRTICE VEÍCULOS</b><span>Loja acadêmica · {% if vitrine_estatica %}Vitrine estática{% else %}Pagamento simulado{% endif %}</span></div></footer></body></html>

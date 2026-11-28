@@ -61,13 +61,15 @@ def calcular(itens):
 
 
 @transaction.atomic
-def registrar(dados, itens):
+def registrar(dados, itens, *, referencia_sessao=""):
     linhas, total = calcular(itens)
     if not linhas:
         raise ValueError("Seu carrinho está vazio.")
     endereco = {k:dados[k] for k in ("cep","rua","numero","bairro","cidade","uf")}
     cliente = {k:dados[k] for k in ("nome","email","cpf","pagamento","parcelas")}
-    pedido = Pedido.objects.create(**cliente, endereco=endereco, total=total)
+    pedido = Pedido.objects.create(
+        **cliente, endereco=endereco, total=total, referencia_sessao=referencia_sessao
+    )
     ItemPedido.objects.bulk_create([
         ItemPedido(pedido=pedido, produto=l["produto"], nome=l["produto"].nome,
                    quantidade=l["quantidade"], preco_unitario=l["produto"].preco) for l in linhas

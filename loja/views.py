@@ -1,8 +1,14 @@
 from django.contrib import messages
+from django.db.models import Q
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.utils.crypto import salted_hmac
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
-from .forms import Compra
+from .forms import Compra, FormaPagamento
 from .models import Produto, Pedido
+from .pagamentos import codigo_demo, imagem_codigo
 from .servicos import buscar, calcular, registrar
 
 
@@ -69,15 +75,99 @@ def finalizar(request):
         return redirect("carrinho")
     form = Compra(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
-        pedido = registrar(form.cleaned_data, itens)
+        referencia = referencia_sessao(request)
+        pedido = registrar(form.cleaned_data, itens, referencia_sessao=referencia)
+        Pedido.objects.filter(
+            pk=request.session.get("ultimo_pedido"), referencia_sessao=""
+        ).update(referencia_sessao=referencia)
         request.session["carrinho"] = {}
         request.session["ultimo_pedido"] = pedido.pk
-        return redirect("confirmacao")
+        return redirect("pagamento", pk=pedido.pk)
     linhas, total = calcular(itens)
     return render(request, "finalizar.html", {"form": form, "linhas": linhas, "total": total})
 
 
+def referencia_sessao(request):
+    chave = request.session.session_key
+    if chave:
+        return salted_hmac("loja.historico", chave, algorithm="sha256").hexdigest()
+    return ""
+
+
+def pedidos_da_sessao(request):
+    referencia = referencia_sessao(request)
+    if not referencia:
+        return Pedido.objects.none()
+    return Pedido.objects.filter(
+        Q(referencia_sessao=referencia)
+        | Q(referencia_sessao="", pk=request.session.get("ultimo_pedido"))
+    )
+
+
 @require_GET
-def confirmacao(request):
-    pedido = get_object_or_404(Pedido, pk=request.session.get("ultimo_pedido"))
+@never_cache
+def historico(request):
+    pedidos = pedidos_da_sessao(request).order_by("criado_em", "pk")
+    return render(request, "historico.html", {
+        "pedidos": pedidos.filter(pagamento_confirmado_em__isnull=False).prefetch_related("itens"),
+        "pendentes": pedidos.filter(pagamento_confirmado_em__isnull=True),
+    })
+
+
+@require_http_methods(["GET", "POST"])
+@never_cache
+def pagamento(request, pk):
+    pedido = get_object_or_404(pedidos_da_sessao(request), pk=pk)
+    if pedido.pagamento_confirmado_em:
+        return redirect("confirmacao_pedido", pk=pk)
+    if request.method == "POST":
+        selecao = f"{pedido.pagamento}:{pedido.parcelas}"
+        if request.POST.get("selecao", selecao) == selecao:
+            atualizado = Pedido.objects.filter(
+                pk=pk, pagamento_confirmado_em__isnull=True,
+                pagamento=pedido.pagamento, parcelas=pedido.parcelas,
+            ).update(pagamento_confirmado_em=timezone.now())
+            if atualizado:
+                return redirect("confirmacao_pedido", pk=pk)
+        messages.info(request, "Confira a forma de pagamento atual antes de confirmar.")
+        return redirect("pagamento", pk=pk)
+    return render(request, "pagamento.html", {"pedido": pedido, "codigo": codigo_demo(pedido)})
+
+
+@require_http_methods(["GET", "POST"])
+@never_cache
+def alterar_pagamento(request, pk):
+    pedido = get_object_or_404(pedidos_da_sessao(request), pk=pk)
+    if pedido.pagamento_confirmado_em:
+        return redirect("confirmacao_pedido", pk=pk)
+    form = FormaPagamento(
+        request.POST if request.method == "POST" else None,
+        initial={"pagamento": pedido.pagamento, "parcelas": pedido.parcelas},
+    )
+    if form.is_valid():
+        Pedido.objects.filter(pk=pk, pagamento_confirmado_em__isnull=True).update(**form.cleaned_data)
+        return redirect("pagamento", pk=pk)
+    return render(request, "alterar_pagamento.html", {"pedido": pedido, "form": form})
+
+
+@require_GET
+def codigo_pagamento(request, pk):
+    pedido = get_object_or_404(pedidos_da_sessao(request), pk=pk)
+    if pedido.pagamento not in ("Pix", "Boleto"):
+        raise Http404
+    return HttpResponse(
+        imagem_codigo(pedido),
+        content_type="image/svg+xml",
+        headers={"Cache-Control": "private, no-store"},
+    )
+
+
+@require_GET
+@never_cache
+def confirmacao(request, pk=None):
+    pedido = get_object_or_404(
+        pedidos_da_sessao(request), pk=pk if pk is not None else request.session.get("ultimo_pedido")
+    )
+    if not pedido.pagamento_confirmado_em:
+        return redirect("pagamento", pk=pedido.pk)
     return render(request, "confirmacao.html", {"pedido": pedido})
