@@ -19,7 +19,7 @@ def objeto(request):
     return dados
 
 
-# A API JSON é independente da sessão do navegador. Os formulários HTML usam CSRF.
+# Os endpoints de catálogo e cálculo podem ser consultados sem sessão.
 @csrf_exempt
 @require_http_methods(["GET","POST"])
 def produtos(request):
@@ -49,7 +49,6 @@ def carrinho(request):
         return JsonResponse({"erro": str(erro)}, status=400)
 
 
-@csrf_exempt
 @require_POST
 def pedidos(request):
     try:
@@ -62,7 +61,7 @@ def pedidos(request):
         form = Compra(dados)
         if not form.is_valid():
             return JsonResponse({"erro":next(iter(form.errors.values()))[0], "campos":form.errors.get_json_data()},status=400)
-        pedido = registrar(form.cleaned_data, dados.get("itens"))
+        pedido = registrar(form.cleaned_data, dados.get("itens"), usuario=request.user)
         return JsonResponse({"id":pedido.pk, "total":pedido.total}, status=201)
     except ValueError as erro:
         return JsonResponse({"erro": str(erro)}, status=400)

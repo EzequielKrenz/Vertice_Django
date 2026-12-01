@@ -1,10 +1,17 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from .models import Pedido, Produto
 from .pagamentos import prestacoes
 
 
 class LojaTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.usuario = get_user_model().objects.create_user(username="cliente")
+        cls.outro_usuario = get_user_model().objects.create_user(username="outro-cliente")
+
     def setUp(self):
+        self.client.force_login(self.usuario)
         self.itens = [{"produtoId":1, "quantidade":2}]
         self.dados = dict(nome="Cliente Teste", email="teste@example.com", cpf="52998224725",
                           cep="89580000",rua="Rua A",numero="10",bairro="Centro",cidade="Fraiburgo",
@@ -121,10 +128,16 @@ class LojaTests(TestCase):
                 }, follow=True)
                 self.assertContains(resposta, texto)
                 pedido = Pedido.objects.latest("pk")
+                self.assertContains(resposta, f"Parcela {parcelas} de {parcelas}", count=1)
+                if parcelas == 24:
+                    self.assertContains(resposta, "<strong>R$ 6.620,58</strong>", count=16)
+                    self.assertContains(resposta, "<strong>R$ 6.620,59</strong>", count=8)
                 self.assertIsNone(pedido.pagamento_confirmado_em)
                 url = f"/pagamento/{pedido.pk}/"
                 self.assertRedirects(self.client.get("/confirmacao/"), url)
-                self.assertEqual(self.client_class().post(url).status_code, 404)
+                outro_cliente = self.client_class()
+                outro_cliente.force_login(self.outro_usuario)
+                self.assertEqual(outro_cliente.post(url).status_code, 404)
                 imagem = self.client.get(f"{url}codigo.svg")
                 if metodo == "Cartão":
                     self.assertEqual(imagem.status_code, 404)
@@ -153,7 +166,12 @@ class LojaTests(TestCase):
         pagamento = f"/pagamento/{pedido.pk}/"
         alterar = f"{pagamento}alterar/"
         self.assertContains(resposta, f'href="{alterar}"')
-        self.assertEqual(self.client_class().get(alterar).status_code, 404)
+        for pagina in (resposta, self.client.get(alterar)):
+            self.assertContains(pagina, 'href="/catalogo/">Voltar ao catálogo</a>')
+            self.assertContains(pagina, 'href="/carrinho/">Voltar ao carrinho</a>')
+        outro_cliente = self.client_class()
+        outro_cliente.force_login(self.outro_usuario)
+        self.assertEqual(outro_cliente.get(alterar).status_code, 404)
         self.assertContains(self.client.get(alterar), "Escolha a forma de pagamento")
         invalido = self.client.post(alterar, {"pagamento": "Boleto", "parcelas": 3})
         self.assertContains(invalido, "Escolha uma parcela")
@@ -190,6 +208,8 @@ class LojaTests(TestCase):
             resposta = self.client.post(f"/pagamento/{pedido.pk}/")
             self.assertRedirects(resposta, f"/pedidos/{pedido.pk}/")
 
+        self.client.logout()
+        self.client.force_login(self.usuario)
         resposta = self.client.get("/pedidos/")
         self.assertEqual(list(resposta.context["pedidos"]), [primeiro, segundo])
         self.assertContains(resposta, "Prisma GT")
@@ -199,7 +219,8 @@ class LojaTests(TestCase):
         self.assertContains(self.client.get(f"/pagamento/{pendente.pk}/"), "Confirme o pagamento")
 
         outro_cliente = self.client_class()
-        self.assertContains(outro_cliente.get("/pedidos/"), "ainda não tem compras confirmadas")
+        outro_cliente.force_login(self.outro_usuario)
+        self.assertContains(outro_cliente.get("/pedidos/"), "ainda não tem pedidos")
         self.assertEqual(outro_cliente.get(f"/pedidos/{primeiro.pk}/").status_code, 404)
 
     def test_historico_preserva_ultimo_pedido_da_versao_anterior(self):
@@ -207,7 +228,7 @@ class LojaTests(TestCase):
         self.client.post("/finalizar/", self.dados)
         antigo = Pedido.objects.latest("pk")
         self.client.post(f"/pagamento/{antigo.pk}/")
-        Pedido.objects.filter(pk=antigo.pk).update(referencia_sessao="")
+        Pedido.objects.filter(pk=antigo.pk).update(usuario=None, referencia_sessao="")
         self.assertEqual(list(self.client.get("/pedidos/").context["pedidos"]), [antigo])
 
         self.client.post("/carrinho/2/", {"acao": "adicionar", "quantidade": 1})
@@ -215,3 +236,69 @@ class LojaTests(TestCase):
         novo = Pedido.objects.latest("pk")
         self.client.post(f"/pagamento/{novo.pk}/")
         self.assertEqual(list(self.client.get("/pedidos/").context["pedidos"]), [antigo, novo])
+
+
+class AcessoTests(TestCase):
+    def adicionar_veiculo(self):
+        self.client.post("/carrinho/1/", {"acao": "adicionar", "quantidade": 2})
+
+    def test_visitante_pode_navegar_mas_precisa_de_conta_para_finalizar(self):
+        for url in ("/", "/catalogo/", "/veiculos/1/"):
+            self.assertEqual(self.client.get(url).status_code, 200)
+        self.adicionar_veiculo()
+        self.assertContains(self.client.get("/carrinho/"), 'href="/finalizar/"')
+        resposta = self.client.get("/finalizar/", follow=True)
+        self.assertContains(resposta, "Entre para finalizar seu pedido")
+        self.assertContains(resposta, "/cadastro/?next=%2Ffinalizar%2F")
+        self.assertRedirects(self.client.post("/finalizar/"), "/login/?next=/finalizar/")
+        self.assertRedirects(
+            self.client.post("/api/pedidos", {}, content_type="application/json"),
+            "/login/?next=/api/pedidos", fetch_redirect_response=False,
+        )
+        self.assertFalse(Pedido.objects.exists())
+
+    def test_cadastro_preserva_carrinho_e_volta_para_finalizacao(self):
+        self.adicionar_veiculo()
+        senha = "V3rtice!Compra-17"
+        resposta = self.client.post("/cadastro/", {
+            "username": "nova-cliente", "password1": senha, "password2": senha,
+            "next": "/finalizar/",
+        })
+        self.assertRedirects(resposta, "/finalizar/")
+        self.assertEqual(self.client.session["carrinho"], {"1": 2})
+        usuario = get_user_model().objects.get(username="nova-cliente")
+        self.assertTrue(usuario.check_password(senha))
+
+    def test_login_preserva_carrinho_e_permite_criar_pedido(self):
+        senha = "V3rtice!Compra-17"
+        usuario = get_user_model().objects.create_user(username="cliente", password=senha)
+        self.adicionar_veiculo()
+        credenciais = {"username": usuario.username, "next": "/finalizar/"}
+        resposta = self.client.post("/login/", credenciais | {"password": "senha-errada"})
+        self.assertTrue(resposta.context["form"].non_field_errors())
+        self.assertRedirects(self.client.get("/finalizar/"), "/login/?next=/finalizar/")
+        resposta = self.client.post("/login/", credenciais | {"password": senha})
+        self.assertRedirects(resposta, "/finalizar/")
+        resposta = self.client.post("/finalizar/", {
+            "nome": "Cliente Teste", "email": "teste@example.com", "cpf": "52998224725",
+            "cep": "89580000", "rua": "Rua A", "numero": "10", "bairro": "Centro",
+            "cidade": "Fraiburgo", "uf": "SC", "pagamento": "Pix", "parcelas": 1,
+        })
+        pedido = Pedido.objects.get()
+        self.assertEqual(pedido.itens.get().quantidade, 2)
+        self.assertRedirects(resposta, f"/pagamento/{pedido.pk}/")
+
+        self.assertEqual(self.client.get("/sair/").status_code, 405)
+        self.assertRedirects(self.client.post("/sair/"), "/login/")
+        self.assertRedirects(self.client.get("/pedidos/"), "/login/?next=/pedidos/")
+        resposta = self.client.post("/login/", {
+            "username": usuario.username, "password": senha, "next": "https://example.com/",
+        })
+        self.assertRedirects(resposta, "/")
+
+    def test_cadastro_recusa_senhas_diferentes(self):
+        resposta = self.client.post("/cadastro/", {
+            "username": "nova-cliente", "password1": "V3rtice!Compra-17", "password2": "diferente",
+        })
+        self.assertTrue(resposta.context["form"]["password2"].errors)
+        self.assertFalse(get_user_model().objects.exists())

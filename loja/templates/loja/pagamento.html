@@ -3,6 +3,7 @@
 {% block title %}Pagamento simulado · Vértice{% endblock %}
 {% block content %}
 <section class="wrap secao">
+    {% include "loja/voltar_compra.html" %}
     <h1>Confirme o pagamento</h1>
     <p>Última etapa do pedido #{{ pedido.pk }}. A confirmação é simulada e fica registrada na loja.</p>
     <div class="dupla espaco">
@@ -32,7 +33,11 @@
         <aside class="painel">
             <h2>Resumo do pedido</h2>
             <p>Status: Aguardando confirmação</p>
-            {% include "loja/prestacoes.html" %}
+            <ul class="resumo-parcelas" role="list">
+                {% for valor in valores_parcelas %}
+                    <li><span>Parcela {{ forloop.counter }} de {{ pedido.parcelas }}</span> <strong>{{ valor|reais }}</strong></li>
+                {% endfor %}
+            </ul>
             <p class="preco">Total {{ pedido.total|reais }}</p>
         </aside>
     </div>

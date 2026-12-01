@@ -23,18 +23,30 @@
                 </li>
             {% endfor %}
         </ol>
-    {% else %}
-        <p>Você ainda não tem compras confirmadas nesta sessão.</p>
+    {% elif not pendentes %}
+        <p>Você ainda não tem pedidos nesta conta.</p>
         <a class="botao" href="{% url 'catalogo' %}">Ver catálogo</a>
     {% endif %}
     {% if pendentes %}
         <section class="espaco" aria-labelledby="titulo-pendentes">
             <h2 id="titulo-pendentes">Pagamentos pendentes</h2>
-            <ul>
+            <ol class="lista-pedidos">
                 {% for pedido in pendentes %}
-                    <li><a href="{% url 'pagamento' pedido.pk %}">Retomar pagamento do pedido #{{ pedido.pk }}</a></li>
+                    <li>
+                        <article class="painel">
+                            <h3>Pedido #{{ pedido.pk }}</h3>
+                            <p>{{ pedido.criado_em|date:"d/m/Y H:i" }} · {{ pedido.pagamento }}</p>
+                            <ul>
+                                {% for item in pedido.itens.all %}
+                                    <li>{{ item.quantidade }} × {{ item.nome }}</li>
+                                {% endfor %}
+                            </ul>
+                            <p class="preco">{{ pedido.total|reais }}</p>
+                            <a class="link" href="{% url 'pagamento' pedido.pk %}">Retomar pagamento do pedido #{{ pedido.pk }}</a>
+                        </article>
+                    </li>
                 {% endfor %}
-            </ul>
+            </ol>
         </section>
     {% endif %}
 </section>

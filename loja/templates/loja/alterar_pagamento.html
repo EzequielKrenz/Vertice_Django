@@ -15,6 +15,7 @@
             {% endfor %}
             {% include "loja/previa_pagamento.html" %}
             <button type="submit">Continuar para pagamento</button>
+            {% include "loja/voltar_compra.html" %}
             <p><a class="link" href="{% url 'pagamento' pedido.pk %}">Cancelar alteração</a></p>
         </form>
         <aside class="painel">

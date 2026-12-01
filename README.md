@@ -19,6 +19,8 @@ Abra http://127.0.0.1:8010/ e mantenha o terminal aberto. Ctrl+C encerra o servi
 
 A página inicial apresenta os destaques e leva ao catálogo. Pesquise por nome ou categoria, abra um modelo e clique em cada imagem para vê-la em tamanho original. Escolha a quantidade e adicione ao carrinho. No carrinho, atualize quantidades, remova itens ou siga para a finalização. A sessão do Django mantém o carrinho no banco e o navegador recebe um cookie de sessão.
 
+O catálogo e o carrinho estão disponíveis para visitantes. Ao clicar em **Finalizar pedido**, entre com seu nome de usuário e senha ou crie uma conta. Depois da autenticação, a loja abre a finalização com os itens já adicionados.
+
 A finalização solicita nome, CPF, e-mail, endereço e pagamento. Use dados fictícios no teste. CPF de exemplo: 529.982.247-25. Pix admite até 3 parcelas, com desconto de 15% em 1x, 10% em 2x e 5% em 3x. Boleto é à vista pelo preço original. Cartão admite até 24 parcelas, com acréscimo de 0,25% do preço original por parcela escolhida. O checkout mostra o total e os valores das prestações antes da confirmação. A entrega é gratuita. O servidor verifica o CPF, os campos obrigatórios, o CEP, a UF, os tipos e as quantidades. O preço oficial vem do banco. O pedido e seus itens são gravados em uma única transação.
 
 ## Estrutura
@@ -46,7 +48,7 @@ Envie JSON com Content-Type: application/json. Todos os preços estão em centav
 | GET | /api/produtos/1 | Detalhes e três caminhos de imagem. |
 | POST | /api/produtos | Cadastro de veículo. Retorna 201 com o ID. |
 | POST | /api/carrinho | Calcula linhas, subtotais e total. |
-| POST | /api/pedidos | Valida e grava o pedido. Retorna 201 com ID e total. |
+| POST | /api/pedidos | Valida e grava o pedido. Exige sessão autenticada e cabeçalho `X-CSRFToken` com o token da sessão do navegador. Retorna 201 com ID e total. |
 
 ### Exemplo de cadastro
 

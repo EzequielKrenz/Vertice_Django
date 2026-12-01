@@ -23,9 +23,24 @@ label{display:block;font-weight:600;margin-bottom:5px}input,select{display:block
 @media(max-width:540px){.wrap{width:92%}.hero{background-position:center bottom;background-size:100% auto;background-color:var(--charcoal);align-items:start;min-height:0}.hero-copy{max-width:100%;padding:28px 0 clamp(135px,34vw,185px)}.hero h1{font-size:3.1rem}.hero h1 br{display:none}.hero em:before{content:" "}.hero p{max-width:280px;margin:10px 0 14px}.grade{grid-template-columns:1fr}.marca{font-size:1.05rem;gap:6px}nav{gap:12px;font-size:.9rem}.barra{gap:8px}.rodape{align-items:start;flex-direction:column;gap:6px}.item{grid-template-columns:65px 1fr}.navcart{padding:7px 10px}}
 
 .pagamento-qr,.pagamento-barras{display:block;max-width:100%;height:auto;margin:0 0 18px;background:#fff;border-radius:3px}
+.acesso{max-width:480px}
+.acesso h1{margin:0 0 24px}
+.acesso button{width:100%;margin-top:8px}
+.acesso .ajuda{color:var(--muted);font-size:.875rem;margin-top:6px}
+.acesso .ajuda ul{padding-inline-start:20px}
+.acesso p{margin-bottom:0;text-align:center}
+.acesso a{color:var(--green-text)}
+.topo nav{flex-wrap:wrap}
+.nav-sair{padding:8px}
 .pagamento-qr{width:180px}
 .pagamento-barras{width:360px}
 .lista-pedidos{display:grid;gap:16px;padding-inline-start:1.6rem}
+.voltar-compra{justify-content:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.painel .voltar-compra{margin:14px 0 0}
+.botao-secundario{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.botao-secundario:hover{background:var(--raised)}
+.resumo-parcelas{list-style:none;margin:0;padding:0}
+.resumo-parcelas li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
 @media(max-width:420px){.topo{flex-wrap:wrap;gap:10px;padding-block:10px}}
 
 .aviso-success {

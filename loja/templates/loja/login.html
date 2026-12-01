@@ -1,0 +1,8 @@
+{% extends "loja/acesso.html" %}
+{% block titulo_acesso %}Entrar{% endblock %}
+{% block titulo_formulario %}{% if next == '/finalizar/' %}Entre para finalizar seu pedido{% else %}Entrar na loja{% endif %}{% endblock %}
+{% block botao_acesso %}Entrar{% endblock %}
+{% block alternar_acesso %}
+  Ainda não tem conta?
+  <a href="{% url 'cadastro' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">Crie sua conta</a>
+{% endblock %}
