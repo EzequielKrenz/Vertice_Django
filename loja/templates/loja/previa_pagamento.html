@@ -1,0 +1,5 @@
+{% load static %}
+<p><strong>Prestações e total</strong></p>
+<p id="previa-pagamento" role="status">Os valores serão exibidos antes da confirmação.</p>
+{{ opcoes_pagamento|json_script:"opcoes-pagamento" }}
+<script defer src="{% static 'loja/prestacoes.js' %}"></script>

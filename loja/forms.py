@@ -1,20 +1,37 @@
 import re
 from django import forms
+from .pagamentos import LIMITES_PARCELAS
 
 UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split()
 
 
 class FormaPagamento(forms.Form):
-    pagamento = forms.ChoiceField(label="Forma de pagamento", choices=[(p, p) for p in ("Pix", "Boleto", "Cartão")])
+    pagamento = forms.ChoiceField(
+        label="Forma de pagamento", choices=[(p, p) for p in LIMITES_PARCELAS], initial="Pix"
+    )
     parcelas = forms.IntegerField(
-        min_value=1, max_value=12, initial=1,
-        help_text="Pix e boleto à vista. Cartão em até 12 parcelas sem juros.",
+        label="Número de parcelas", min_value=1, initial=1,
+        error_messages={
+            "min_value": "Informe pelo menos 1 parcela.",
+            "invalid": "Informe um número inteiro de parcelas.",
+        },
+        help_text=(
+            "Pix: 15% de desconto em 1x, 10% em 2x ou 5% em 3x. "
+            "Boleto à vista. Cartão em até 24x, com acréscimo de 0,25% por parcela."
+        ),
     )
 
     def clean(self):
         dados = super().clean()
-        if dados.get("pagamento") in ("Pix", "Boleto") and dados.get("parcelas", 1) != 1:
-            self.add_error("parcelas", "Escolha uma parcela para Pix ou boleto.")
+        pagamento = dados.get("pagamento")
+        parcelas = dados.get("parcelas")
+        if pagamento and parcelas and parcelas > LIMITES_PARCELAS[pagamento]:
+            mensagens = {
+                "Pix": "O Pix permite no máximo 3 parcelas.",
+                "Boleto": "Escolha uma parcela para o boleto.",
+                "Cartão": "O cartão permite no máximo 24 parcelas.",
+            }
+            self.add_error("parcelas", mensagens[pagamento])
         return dados
 
 
@@ -22,7 +39,9 @@ class Compra(FormaPagamento):
     field_order = ["nome", "cpf", "email", "cep", "rua", "numero", "bairro", "cidade", "uf", "pagamento", "parcelas"]
     nome = forms.CharField(label="Nome completo", min_length=3, max_length=120)
     cpf = forms.CharField(label="CPF", max_length=14)
-    email = forms.EmailField(label="E-mail")
+    email = forms.EmailField(
+        label="E-mail", error_messages={"invalid": "Informe um endereço de e-mail válido."}
+    )
     cep = forms.CharField(label="CEP", max_length=9)
     rua = forms.CharField(label="Rua ou avenida", max_length=120)
     numero = forms.CharField(label="Número", max_length=20)
@@ -46,5 +65,5 @@ class Compra(FormaPagamento):
     def clean_cep(self):
         cep = self.cleaned_data["cep"]
         if not re.fullmatch(r"[0-9]{5}-?[0-9]{3}", cep):
-            raise forms.ValidationError("CEP inválido.")
+            raise forms.ValidationError("CEP inválido. Informe 8 dígitos, com ou sem hífen.")
         return cep.replace("-", "")

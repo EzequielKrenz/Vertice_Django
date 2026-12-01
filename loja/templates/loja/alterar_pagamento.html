@@ -1,0 +1,27 @@
+{% extends 'loja/base.html' %}
+{% load moeda %}
+{% block title %}Escolher pagamento · Vértice{% endblock %}
+{% block content %}
+<section class="wrap secao">
+    <h1>Escolha a forma de pagamento</h1>
+    <div class="dupla espaco">
+        <form method="post" class="painel" novalidate>
+            {% csrf_token %}
+            {% for campo in form %}
+                <div class="campo">
+                    {{ campo.label_tag }}{{ campo }}{{ campo.errors }}
+                    {% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}
+                </div>
+            {% endfor %}
+            {% include "loja/previa_pagamento.html" %}
+            <button type="submit">Continuar para pagamento</button>
+            <p><a class="link" href="{% url 'pagamento' pedido.pk %}">Cancelar alteração</a></p>
+        </form>
+        <aside class="painel">
+            <h2>Pedido #{{ pedido.pk }}</h2>
+            <p>Subtotal dos veículos {{ subtotal|reais }}</p>
+            <p class="preco">Total atual {{ pedido.total|reais }}</p>
+        </aside>
+    </div>
+</section>
+{% endblock %}

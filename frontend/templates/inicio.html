@@ -1,5 +1,0 @@
-{% extends 'base.html' %}
-{% block content %}
-<section class="hero"><div class="wrap"><div class="hero-copy"><h1>Seu próximo<br><em>veículo.</em></h1><p>Explore os modelos e encontre o que combina com a sua rotina.</p><a class="botao destaque" href="{% url 'catalogo' %}">Explorar catálogo <span aria-hidden="true">→</span></a></div></div></section>
-<section class="wrap secao"><div class="barra"><h2>Modelos em destaque</h2><a class="link" href="{% url 'catalogo' %}">Ver todos →</a></div>{% include 'cards.html' %}</section>
-{% endblock %}

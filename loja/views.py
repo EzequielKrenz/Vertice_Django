@@ -8,25 +8,26 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from .forms import Compra, FormaPagamento
 from .models import Produto, Pedido
-from .pagamentos import codigo_demo, imagem_codigo
+from .pagamentos import LIMITES_PARCELAS, codigo_demo, imagem_codigo, prestacoes, total_pagamento
 from .servicos import buscar, calcular, registrar
+from .templatetags.moeda import reais
 
 
 @require_GET
 def inicio(request):
-    return render(request, "inicio.html", {"produtos": Produto.objects.order_by("id")[:3]})
+    return render(request, "loja/inicio.html", {"produtos": Produto.objects.order_by("id")[:3]})
 
 
 @require_GET
 def catalogo(request):
     termo = request.GET.get("q", "")
-    return render(request, "catalogo.html", {"produtos": buscar(termo), "termo": termo})
+    return render(request, "loja/catalogo.html", {"produtos": buscar(termo), "termo": termo})
 
 
 @require_GET
 def detalhe(request, pk):
     p = get_object_or_404(Produto, pk=pk)
-    return render(request, "detalhe.html", {"p": p})
+    return render(request, "loja/detalhe.html", {"p": p})
 
 
 @require_POST
@@ -64,7 +65,19 @@ def itens_sessao(request):
 @require_GET
 def carrinho(request):
     linhas, total = calcular(itens_sessao(request))
-    return render(request, "carrinho.html", {"linhas": linhas, "total": total})
+    return render(request, "loja/carrinho.html", {"linhas": linhas, "total": total})
+
+
+def opcoes_pagamento(subtotal):
+    opcoes = {}
+    for pagamento, limite in LIMITES_PARCELAS.items():
+        for parcelas in range(1, limite + 1):
+            total = total_pagamento(subtotal, pagamento, parcelas)
+            valores = " + ".join(
+                f"{quantidade} × {reais(valor)}" for quantidade, valor in prestacoes(total, parcelas)
+            )
+            opcoes[f"{pagamento}:{parcelas}"] = f"{valores} · Total {reais(total)}"
+    return opcoes
 
 
 @require_http_methods(["GET", "POST"])
@@ -82,9 +95,12 @@ def finalizar(request):
         ).update(referencia_sessao=referencia)
         request.session["carrinho"] = {}
         request.session["ultimo_pedido"] = pedido.pk
+        messages.success(request, "Pedido criado. Confira os dados para confirmar o pagamento.")
         return redirect("pagamento", pk=pedido.pk)
     linhas, total = calcular(itens)
-    return render(request, "finalizar.html", {"form": form, "linhas": linhas, "total": total})
+    return render(request, "loja/finalizar.html", {
+        "form": form, "linhas": linhas, "subtotal": total, "opcoes_pagamento": opcoes_pagamento(total),
+    })
 
 
 def referencia_sessao(request):
@@ -108,7 +124,7 @@ def pedidos_da_sessao(request):
 @never_cache
 def historico(request):
     pedidos = pedidos_da_sessao(request).order_by("criado_em", "pk")
-    return render(request, "historico.html", {
+    return render(request, "loja/historico.html", {
         "pedidos": pedidos.filter(pagamento_confirmado_em__isnull=False).prefetch_related("itens"),
         "pendentes": pedidos.filter(pagamento_confirmado_em__isnull=True),
     })
@@ -131,7 +147,7 @@ def pagamento(request, pk):
                 return redirect("confirmacao_pedido", pk=pk)
         messages.info(request, "Confira a forma de pagamento atual antes de confirmar.")
         return redirect("pagamento", pk=pk)
-    return render(request, "pagamento.html", {"pedido": pedido, "codigo": codigo_demo(pedido)})
+    return render(request, "loja/pagamento.html", {"pedido": pedido, "codigo": codigo_demo(pedido)})
 
 
 @require_http_methods(["GET", "POST"])
@@ -144,10 +160,20 @@ def alterar_pagamento(request, pk):
         request.POST if request.method == "POST" else None,
         initial={"pagamento": pedido.pagamento, "parcelas": pedido.parcelas},
     )
+    subtotal = sum(item.quantidade * item.preco_unitario for item in pedido.itens.all())
     if form.is_valid():
-        Pedido.objects.filter(pk=pk, pagamento_confirmado_em__isnull=True).update(**form.cleaned_data)
+        dados = form.cleaned_data
+        total = total_pagamento(subtotal, dados["pagamento"], dados["parcelas"])
+        atualizado = Pedido.objects.filter(pk=pk, pagamento_confirmado_em__isnull=True).update(
+            **dados, total=total
+        )
+        if atualizado:
+            messages.success(request, "Forma de pagamento atualizada.")
         return redirect("pagamento", pk=pk)
-    return render(request, "alterar_pagamento.html", {"pedido": pedido, "form": form})
+    return render(request, "loja/alterar_pagamento.html", {
+        "pedido": pedido, "form": form, "subtotal": subtotal,
+        "opcoes_pagamento": opcoes_pagamento(subtotal),
+    })
 
 
 @require_GET
@@ -170,4 +196,4 @@ def confirmacao(request, pk=None):
     )
     if not pedido.pagamento_confirmado_em:
         return redirect("pagamento", pk=pedido.pk)
-    return render(request, "confirmacao.html", {"pedido": pedido})
+    return render(request, "loja/confirmacao.html", {"pedido": pedido})

@@ -1,0 +1,14 @@
+{% extends 'loja/base.html' %}
+{% load moeda %}
+{% block title %}Pagamento confirmado · Vértice{% endblock %}
+{% block content %}
+<section class="wrap secao">
+    <h1>Pagamento simulado confirmado</h1>
+    <p>O pagamento do pedido <strong>#{{ pedido.pk }}</strong> foi confirmado em {{ pedido.pagamento_confirmado_em|date:"d/m/Y H:i" }}.</p>
+    <p class="preco">{{ pedido.total|reais }}</p>
+    <p>{{ pedido.pagamento }} · {{ pedido.parcelas }} parcela{{ pedido.parcelas|pluralize:"s" }}</p>
+    {% include "loja/prestacoes.html" %}
+    <a class="botao" href="{% url 'catalogo' %}">Voltar ao catálogo</a>
+    <a class="botao" href="{% url 'historico' %}">Ver meus pedidos</a>
+</section>
+{% endblock %}

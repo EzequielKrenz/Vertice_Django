@@ -1,0 +1,40 @@
+{% extends 'loja/base.html' %}
+{% load moeda %}
+{% block title %}Pagamento simulado · Vértice{% endblock %}
+{% block content %}
+<section class="wrap secao">
+    <h1>Confirme o pagamento</h1>
+    <p>Última etapa do pedido #{{ pedido.pk }}. A confirmação é simulada e fica registrada na loja.</p>
+    <div class="dupla espaco">
+        <div class="painel">
+            <h2>{{ pedido.pagamento }}</h2>
+            {% if pedido.pagamento == 'Pix' %}
+                <p>QR Code de demonstração</p>
+                <img class="pagamento-qr" src="{% url 'codigo_pagamento' pedido.pk %}" alt="QR Code do Pix simulado">
+                <label for="codigo">Pix copia e cola (fictício)</label>
+                <input id="codigo" type="text" readonly value="{{ codigo }}">
+            {% elif pedido.pagamento == 'Boleto' %}
+                <p>Boleto de demonstração</p>
+                <img class="pagamento-barras" src="{% url 'codigo_pagamento' pedido.pk %}" alt="Código de barras do boleto simulado">
+                <label for="codigo">Código do boleto (fictício)</label>
+                <input id="codigo" type="text" readonly value="{{ codigo }}">
+            {% else %}
+                <p>Cartão de demonstração em {{ pedido.parcelas }} parcela{{ pedido.parcelas|pluralize:"s" }}.</p>
+                <p>Nenhum dado de cartão é necessário.</p>
+            {% endif %}
+            <form class="espaco" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="selecao" value="{{ pedido.pagamento }}:{{ pedido.parcelas }}">
+                <button type="submit">Confirmar pagamento simulado</button>
+            </form>
+            <p><a class="link" href="{% url 'alterar_pagamento' pedido.pk %}">← Voltar à escolha do pagamento</a></p>
+        </div>
+        <aside class="painel">
+            <h2>Resumo do pedido</h2>
+            <p>Status: Aguardando confirmação</p>
+            {% include "loja/prestacoes.html" %}
+            <p class="preco">Total {{ pedido.total|reais }}</p>
+        </aside>
+    </div>
+</section>
+{% endblock %}

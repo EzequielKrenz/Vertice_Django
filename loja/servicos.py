@@ -3,11 +3,15 @@ import unicodedata
 from django.conf import settings
 from django.db import transaction
 from .models import Produto, Pedido, ItemPedido
+from .pagamentos import total_pagamento
 
 
 def buscar(termo):
     def chave(s):
-        return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().casefold()
+        return "".join(
+            caractere for caractere in unicodedata.normalize("NFKD", s)
+            if not unicodedata.combining(caractere)
+        ).casefold()
     termo = chave(termo.strip())
     return [p for p in Produto.objects.order_by("id") if termo in chave(f"{p.nome} {p.categoria}")]
 
@@ -68,7 +72,9 @@ def registrar(dados, itens, *, referencia_sessao=""):
     endereco = {k:dados[k] for k in ("cep","rua","numero","bairro","cidade","uf")}
     cliente = {k:dados[k] for k in ("nome","email","cpf","pagamento","parcelas")}
     pedido = Pedido.objects.create(
-        **cliente, endereco=endereco, total=total, referencia_sessao=referencia_sessao
+        **cliente, endereco=endereco,
+        total=total_pagamento(total, cliente["pagamento"], cliente["parcelas"]),
+        referencia_sessao=referencia_sessao,
     )
     ItemPedido.objects.bulk_create([
         ItemPedido(pedido=pedido, produto=l["produto"], nome=l["produto"].nome,

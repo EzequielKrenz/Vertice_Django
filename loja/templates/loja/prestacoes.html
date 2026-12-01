@@ -1,0 +1,2 @@
+{% load moeda %}
+<p>{% for quantidade, valor in pedido.prestacoes %}{% if not forloop.first %} + {% endif %}{{ quantidade }} × {{ valor|reais }}{% endfor %}</p>

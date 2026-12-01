@@ -1,4 +1,5 @@
 from django.db import models
+from .pagamentos import prestacoes
 
 
 class Produto(models.Model):
@@ -26,6 +27,10 @@ class Pedido(models.Model):
     total = models.PositiveBigIntegerField()
     pagamento_confirmado_em = models.DateTimeField(null=True, blank=True)
     referencia_sessao = models.CharField(max_length=64, blank=True, db_index=True)
+
+    @property
+    def prestacoes(self):
+        return prestacoes(self.total, self.parcelas)
 
 
 class ItemPedido(models.Model):
