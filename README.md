@@ -73,3 +73,36 @@ Copie três arquivos de imagem para loja/static/loja/imagens/ ou use os existent
 ## Verificação
 
 Na pasta do projeto execute .\.venv\Scripts\python.exe manage.py test. Os testes usam um banco separado. Para demonstrar a compra na interface, adicione dois Prisma GT ao carrinho, confira o total de R$ 299.800,00, experimente um CPF inválido e depois confirme com os dados fictícios.
+
+
+## Projeto #2 — Backoffice administrativo
+
+O módulo administrativo está disponível em **/backoffice/entrar/**. Acesso exclusivo a
+usuários com \`is_staff=True\` e senha Django; os clientes continuam usando /login/.
+Crie um superusuário pelo terminal:
+
+\`\`\`powershell
+.\.venv\Scripts\python.exe manage.py createsuperuser
+\`\`\`
+
+Antes de iniciar esta versão, execute \`manage.py migrate\` e instale as dependências
+de \`requirements.txt\` (inclui Pillow para validar os uploads de imagens).
+
+- **Painel:** \`/backoffice/\` reúne os acessos.
+- **Produtos:** cadastro com nome, categoria, preço em reais, descrição e **três imagens**
+  JPG/PNG/WebP (até 5 MB cada); edição no mesmo formulário com dados pré-preenchidos,
+  sem criar outro produto. Na edição, cada imagem é opcional.
+- **Ativar/ocultar:** ação POST protegida por CSRF. Um veículo oculto deixa de
+  aparecer na loja, API e novas compras, permanecendo em pedidos antigos.
+- **Pedidos:** pesquisa por número, nome ou data; atualização manual de status,
+  histórico com data/hora e funcionário, e etiqueta de envio HTML pronta para imprimir.
+  Não existe rastreamento ou gestão de entrega.
+- **Métricas:** seleção mensal ou anual, quantidade de pedidos pagos, unidades vendidas,
+  faturamento e ticket médio. Pedidos sem pagamento confirmado ou cancelados não são
+  considerados; o período é a data de confirmação do pagamento.
+- **Segurança:** o POST /api/produtos agora exige usuário autenticado da equipe e CSRF.
+  O GET permanece público, somente para produtos ativos.
+
+Imagens enviadas no painel ficam em \`media/produtos/\`. Em desenvolvimento, Django
+serve \`/media/\`; em produção, configure o servidor web para entregar esses arquivos
+e mantenha o diretório \`media/\` persistente. Não comite uploads ou senhas.

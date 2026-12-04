@@ -3,9 +3,19 @@ from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_not_required
 from django.urls import path
-from loja import views, api
+from loja import views, api, backoffice
 
 urlpatterns = [
+    path("backoffice/entrar/", backoffice.EntrarEquipe.as_view(), name="backoffice_login"),
+    path("backoffice/", backoffice.inicio, name="backoffice_inicio"),
+    path("backoffice/produtos/", backoffice.produtos, name="backoffice_produtos"),
+    path("backoffice/produtos/novo/", backoffice.produto_novo, name="backoffice_produto_novo"),
+    path("backoffice/produtos/<int:pk>/editar/", backoffice.produto_editar, name="backoffice_produto_editar"),
+    path("backoffice/produtos/<int:pk>/alternar/", backoffice.produto_alternar, name="backoffice_produto_alternar"),
+    path("backoffice/pedidos/", backoffice.pedidos, name="backoffice_pedidos"),
+    path("backoffice/pedidos/<int:pk>/", backoffice.pedido_detalhe, name="backoffice_pedido"),
+    path("backoffice/pedidos/<int:pk>/etiqueta/", backoffice.etiqueta, name="backoffice_etiqueta"),
+    path("backoffice/metricas/", backoffice.metricas, name="backoffice_metricas"),
     path("login/", views.Entrar.as_view(
         template_name="loja/login.html", redirect_authenticated_user=True,
     ), name="login"),
@@ -32,3 +42,8 @@ urlpatterns = [
 for rota in static("/imagens/", document_root=settings.IMAGENS_DIR):
     login_not_required(rota.callback)
     urlpatterns.append(rota)
+
+
+# Durante o desenvolvimento, o Django entrega os uploads do backoffice.
+# Em produção, configure o servidor HTTP para /media/.
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

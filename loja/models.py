@@ -11,6 +11,7 @@ class Produto(models.Model):
     img1 = models.CharField(max_length=200)
     img2 = models.CharField(max_length=200)
     img3 = models.CharField(max_length=200)
+    ativo = models.BooleanField(default=True, db_index=True)
 
     @property
     def imagens(self):
@@ -18,6 +19,14 @@ class Produto(models.Model):
 
 
 class Pedido(models.Model):
+    STATUS_CHOICES = [
+        ("recebido", "Recebido"),
+        ("preparacao", "Em preparação"),
+        ("enviado", "Enviado"),
+        ("concluido", "Concluído"),
+        ("cancelado", "Cancelado"),
+    ]
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="recebido")
     usuario = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True,
         on_delete=models.SET_NULL, related_name="pedidos",
@@ -47,3 +56,18 @@ class ItemPedido(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["pedido", "produto"], name="um_produto_por_pedido")]
+
+
+class HistoricoStatusPedido(models.Model):
+    pedido = models.ForeignKey(
+        Pedido, related_name="historico_status", on_delete=models.CASCADE,
+    )
+    status_anterior = models.CharField(max_length=20)
+    status_novo = models.CharField(max_length=20)
+    alterado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="alteracoes_pedidos", on_delete=models.PROTECT,
+    )
+    alterado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-alterado_em", "-pk"]
