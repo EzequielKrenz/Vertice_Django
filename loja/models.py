@@ -59,6 +59,7 @@ class ItemPedido(models.Model):
 
 
 class HistoricoStatusPedido(models.Model):
+    id = models.AutoField(primary_key=True)
     pedido = models.ForeignKey(
         Pedido, related_name="historico_status", on_delete=models.CASCADE,
     )
