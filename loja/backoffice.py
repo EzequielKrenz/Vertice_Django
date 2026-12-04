@@ -1,5 +1,7 @@
 """Telas e ações exclusivas da equipe administrativa."""
 from functools import wraps
+from datetime import datetime, time, timedelta
+from decimal import Decimal, ROUND_HALF_UP
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
@@ -120,7 +122,9 @@ def pedidos(request):
         if filtros["nome"]:
             lista = lista.filter(nome__icontains=filtros["nome"])
         if filtros["data"]:
-            lista = lista.filter(criado_em__date=filtros["data"])
+            inicio_dia = timezone.make_aware(datetime.combine(filtros["data"], time.min))
+            fim_dia = timezone.make_aware(datetime.combine(filtros["data"] + timedelta(days=1), time.min))
+            lista = lista.filter(criado_em__gte=inicio_dia, criado_em__lt=fim_dia)
     elif request.GET:
         lista = lista.none()
     return render(request, "loja/backoffice/pedidos.html", {
@@ -192,23 +196,28 @@ def metricas(request):
         periodo = "mensal"
 
     # Receita e quantidade vendida incluem somente pagamentos confirmados e não cancelados.
+    # Intervalos locais convertidos pelo Django para UTC, sem CONVERT_TZ no MySQL.
+    primeiro_mes = mes if periodo == "mensal" else 1
+    inicio_periodo = timezone.make_aware(datetime(ano, primeiro_mes, 1))
+    if periodo == "anual" or mes == 12:
+        fim_periodo = timezone.make_aware(datetime(ano + 1, 1, 1))
+    else:
+        fim_periodo = timezone.make_aware(datetime(ano, mes + 1, 1))
     vendas = Pedido.objects.filter(
-        pagamento_confirmado_em__isnull=False,
-        pagamento_confirmado_em__year=ano,
+        pagamento_confirmado_em__gte=inicio_periodo,
+        pagamento_confirmado_em__lt=fim_periodo,
     ).exclude(status="cancelado")
-    if periodo == "mensal":
-        vendas = vendas.filter(pagamento_confirmado_em__month=mes)
     totais = vendas.aggregate(
         quantidade_pedidos=Count("pk"), faturamento=Sum("total"),
     )
     quantidade_pedidos = totais["quantidade_pedidos"]
-    faturamento = totais["faturamento"] or 0
+    faturamento = int(totais["faturamento"] or 0)
     itens_vendidos = (
         ItemPedido.objects.filter(pedido__in=vendas).aggregate(
             quantidade=Sum("quantidade"),
         )["quantidade"] or 0
     )
-    ticket_medio = round(faturamento / quantidade_pedidos) if quantidade_pedidos else 0
+    ticket_medio = int((Decimal(faturamento) / quantidade_pedidos).quantize(Decimal("1"), rounding=ROUND_HALF_UP)) if quantidade_pedidos else 0
     return render(request, "loja/backoffice/metricas.html", {
         "periodo": periodo, "ano": ano, "mes": mes,
         "anos": range(agora.year - 4, agora.year + 2), "meses": MESES,

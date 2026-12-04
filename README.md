@@ -2,6 +2,10 @@
 
 Loja acadêmica de veículos com pagamento simulado. Python e Django renderizam HTML no servidor. O CSS e as fotografias são locais. A busca, os formulários e a compra funcionam com JavaScript desativado.
 
+## Banco MySQL (obrigatório por padrão)
+
+Configure primeiro o banco seguindo [database/README.md](database/README.md). Copie `.env.example` para `.env` e preencha a senha. O SQLite antigo pode ser selecionado explicitamente com `DB_ENGINE=sqlite`.
+
 ## Executar no Windows
 
 Instale Python 3.12 ou 3.13, abra a pasta que contém manage.py. No terminal do VS Code, execute uma linha por vez:
@@ -36,7 +40,7 @@ A finalização solicita nome, CPF, e-mail, endereço e pagamento. Use dados fic
 
 ## Persistência
 
-O comando migrate cria loja.sqlite3 na raiz e carrega três modelos com três imagens cada. O SQLite relaciona produtos e pedidos por meio de ItemPedido. Cada linha preserva quantidade, nome e preço unitário no momento da compra. Reiniciar o servidor mantém os registros.
+O comando migrate cria as tabelas no MySQL configurado e carrega o catálogo inicial. O banco relaciona produtos e pedidos por meio de ItemPedido. Cada linha preserva quantidade, nome e preço unitário no momento da compra. Reiniciar o servidor mantém os registros.
 
 ## API
 
@@ -78,17 +82,17 @@ Na pasta do projeto execute .\.venv\Scripts\python.exe manage.py test. Os testes
 ## Projeto #2 — Backoffice administrativo
 
 O módulo administrativo está disponível em **/backoffice/entrar/**. Acesso exclusivo a
-usuários com \`is_staff=True\` e senha Django; os clientes continuam usando /login/.
+usuários com `is_staff=True` e senha Django; os clientes continuam usando /login/.
 Crie um superusuário pelo terminal:
 
-\`\`\`powershell
+```powershell
 .\.venv\Scripts\python.exe manage.py createsuperuser
-\`\`\`
+```
 
-Antes de iniciar esta versão, execute \`manage.py migrate\` e instale as dependências
-de \`requirements.txt\` (inclui Pillow para validar os uploads de imagens).
+Antes de iniciar esta versão, execute `manage.py migrate` e instale as dependências
+de `requirements.txt` (inclui Pillow para validar os uploads de imagens).
 
-- **Painel:** \`/backoffice/\` reúne os acessos.
+- **Painel:** `/backoffice/` reúne os acessos.
 - **Produtos:** cadastro com nome, categoria, preço em reais, descrição e **três imagens**
   JPG/PNG/WebP (até 5 MB cada); edição no mesmo formulário com dados pré-preenchidos,
   sem criar outro produto. Na edição, cada imagem é opcional.
@@ -103,6 +107,6 @@ de \`requirements.txt\` (inclui Pillow para validar os uploads de imagens).
 - **Segurança:** o POST /api/produtos agora exige usuário autenticado da equipe e CSRF.
   O GET permanece público, somente para produtos ativos.
 
-Imagens enviadas no painel ficam em \`media/produtos/\`. Em desenvolvimento, Django
-serve \`/media/\`; em produção, configure o servidor web para entregar esses arquivos
-e mantenha o diretório \`media/\` persistente. Não comite uploads ou senhas.
+Imagens enviadas no painel ficam em `media/produtos/`. Em desenvolvimento, Django
+serve `/media/`; em produção, configure o servidor web para entregar esses arquivos
+e mantenha o diretório `media/` persistente. Não comite uploads ou senhas.

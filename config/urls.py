@@ -39,11 +39,9 @@ urlpatterns = [
     path("api/pedidos", api.pedidos),
 ]
 
-for rota in static("/imagens/", document_root=settings.IMAGENS_DIR):
+# Em desenvolvimento, as fotos do catálogo ficam acessíveis antes do login.
+rotas_imagens = static("/imagens/", document_root=settings.IMAGENS_DIR)
+rotas_imagens += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+for rota in rotas_imagens:
     login_not_required(rota.callback)
     urlpatterns.append(rota)
-
-
-# Durante o desenvolvimento, o Django entrega os uploads do backoffice.
-# Em produção, configure o servidor HTTP para /media/.
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
