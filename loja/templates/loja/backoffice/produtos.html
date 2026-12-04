@@ -1,0 +1,39 @@
+{% extends "loja/base.html" %}{% load moeda %}
+{% block title %}Produtos · Backoffice{% endblock %}
+{% block content %}
+<section class="wrap secao">
+  <div class="admin-topo"><h1>Produtos cadastrados</h1>
+    <a class="botao" href="{% url 'backoffice_produto_novo' %}">+ Cadastrar veículo</a>
+  </div>
+  {% include "loja/backoffice/_nav.html" %}
+  <form method="get" class="admin-filtro" role="search">
+    <div class="campo"><label for="q">Buscar por nome</label>
+      <input id="q" name="q" type="search" value="{{ termo }}" placeholder="Nome do veículo"></div>
+    <button type="submit">Buscar</button>
+  </form>
+  <div class="admin-tabela-wrap">
+    <table class="admin-tabela">
+      <thead><tr><th>Veículo</th><th>Categoria</th><th>Preço</th><th>Visibilidade</th><th>Ações</th></tr></thead>
+      <tbody>
+      {% for p in produtos %}
+        <tr>
+          <td><img class="admin-miniatura" src="{{ p.img1 }}" alt="">
+            <strong>{{ p.nome }}</strong><br><small>#{{ p.pk }}</small></td>
+          <td>{{ p.categoria }}</td><td>{{ p.preco|reais }}</td>
+          <td><span class="admin-status {% if not p.ativo %}inativo{% endif %}">{% if p.ativo %}Visível{% else %}Oculto{% endif %}</span></td>
+          <td><div class="admin-acoes">
+            <a class="botao botao-secundario" href="{% url 'backoffice_produto_editar' p.pk %}">Editar</a>
+            <form action="{% url 'backoffice_produto_alternar' p.pk %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="botao-secundario">{% if p.ativo %}Ocultar{% else %}Reabilitar{% endif %}</button>
+            </form>
+          </div></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">Nenhum veículo encontrado.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

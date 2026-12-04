@@ -1,0 +1,9 @@
+{% extends "loja/base.html" %}
+{% block title %}Acesso negado · Vértice{% endblock %}
+{% block content %}
+<section class="wrap secao acesso">
+  <h1>Acesso restrito</h1>
+  <p>Seu usuário não tem permissão administrativa para acessar o backoffice.</p>
+  <p><a class="botao" href="{% url 'inicio' %}">Voltar à loja</a></p>
+</section>
+{% endblock %}

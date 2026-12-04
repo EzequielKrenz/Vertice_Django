@@ -1,0 +1,33 @@
+{% extends "loja/base.html" %}{% load moeda %}
+{% block title %}Pedidos · Backoffice{% endblock %}
+{% block content %}
+<section class="wrap secao">
+  <h1>Controle de pedidos</h1>
+  {% include "loja/backoffice/_nav.html" %}
+  <form method="get" class="admin-filtro" role="search">
+    {% for campo in busca %}
+      <div class="campo"><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo }}{{ campo.errors }}</div>
+    {% endfor %}
+    <button type="submit">Buscar</button>
+    <a class="botao botao-secundario" href="{% url 'backoffice_pedidos' %}">Limpar</a>
+  </form>
+  <div class="admin-tabela-wrap">
+    <table class="admin-tabela">
+      <thead><tr><th>Pedido</th><th>Cliente</th><th>Data</th><th>Total</th><th>Pagamento</th><th>Status</th><th>Ações</th></tr></thead>
+      <tbody>
+      {% for pedido in pedidos %}
+        <tr><td><strong>#{{ pedido.pk }}</strong></td><td>{{ pedido.nome }}</td>
+          <td>{{ pedido.criado_em|date:"d/m/Y H:i" }}</td><td>{{ pedido.total|reais }}</td>
+          <td>{% if pedido.pagamento_confirmado_em %}Confirmado{% else %}Pendente{% endif %}</td>
+          <td>{{ pedido.get_status_display }}</td>
+          <td><div class="admin-acoes">
+            <a class="botao botao-secundario" href="{% url 'backoffice_pedido' pedido.pk %}">Ver / alterar</a>
+            <a class="botao botao-secundario" href="{% url 'backoffice_etiqueta' pedido.pk %}">Etiqueta</a>
+          </div></td></tr>
+      {% empty %}<tr><td colspan="7">Nenhum pedido encontrado.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
