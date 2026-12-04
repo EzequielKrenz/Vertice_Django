@@ -51,7 +51,7 @@ class Cadastro(RedirectURLMixin, FormView):
 @login_not_required
 @require_GET
 def inicio(request):
-    return render(request, "loja/inicio.html", {"produtos": Produto.objects.order_by("id")[:3]})
+    return render(request, "loja/inicio.html", {"produtos": Produto.objects.filter(ativo=True).order_by("id")[:3]})
 
 
 @login_not_required
@@ -64,14 +64,14 @@ def catalogo(request):
 @login_not_required
 @require_GET
 def detalhe(request, pk):
-    p = get_object_or_404(Produto, pk=pk)
+    p = get_object_or_404(Produto, pk=pk, ativo=True)
     return render(request, "loja/detalhe.html", {"p": p})
 
 
 @login_not_required
 @require_POST
 def alterar(request, pk):
-    get_object_or_404(Produto, pk=pk)
+    get_object_or_404(Produto, pk=pk, ativo=True)
     carrinho = request.session.get("carrinho", {})
     chave = str(pk)
     acao = request.POST.get("acao")
@@ -98,7 +98,17 @@ def alterar(request, pk):
 
 
 def itens_sessao(request):
-    return [dict(produtoId=int(pk), quantidade=q) for pk,q in request.session.get("carrinho", {}).items()]
+    carrinho = request.session.get("carrinho", {})
+    ids = [int(pk) for pk in carrinho if str(pk).isdigit()]
+    ativos = set(Produto.objects.filter(ativo=True, pk__in=ids).values_list("pk", flat=True))
+    validos = {
+        str(pk): qtd for pk, qtd in carrinho.items()
+        if str(pk).isdigit() and int(pk) in ativos and type(qtd) is int and 1 <= qtd <= 99
+    }
+    if validos != carrinho:
+        request.session["carrinho"] = validos
+        messages.info(request, "Itens indisponíveis foram removidos do carrinho.")
+    return [dict(produtoId=int(pk), quantidade=qtd) for pk, qtd in validos.items()]
 
 
 @login_not_required

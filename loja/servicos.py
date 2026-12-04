@@ -13,7 +13,7 @@ def buscar(termo):
             if not unicodedata.combining(caractere)
         ).casefold()
     termo = chave(termo.strip())
-    return [p for p in Produto.objects.order_by("id") if termo in chave(f"{p.nome} {p.categoria}")]
+    return [p for p in Produto.objects.filter(ativo=True).order_by("id") if termo in chave(f"{p.nome} {p.categoria}")]
 
 
 def dados_produto(p):
@@ -54,7 +54,7 @@ def calcular(itens):
         if type(qtd) is not int or not 1 <= qtd <= 99:
             raise ValueError("A quantidade deve estar entre 1 e 99.")
         quantidades[pk] = qtd
-    produtos = Produto.objects.in_bulk(quantidades)
+    produtos = Produto.objects.filter(ativo=True).in_bulk(quantidades)
     linhas = []
     for pk, qtd in quantidades.items():
         if pk not in produtos:

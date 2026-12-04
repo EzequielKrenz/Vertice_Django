@@ -19,12 +19,13 @@ def objeto(request):
     return dados
 
 
-# Os endpoints de catálogo e cálculo podem ser consultados sem sessão.
-@csrf_exempt
+# Consulta pública; cadastro exclusivo da equipe e protegido contra CSRF.
 @require_http_methods(["GET","POST"])
 def produtos(request):
     if request.method == "GET":
         return JsonResponse([dados_produto(p) for p in buscar(request.GET.get("q", ""))], safe=False)
+    if not request.user.is_authenticated or not request.user.is_staff:
+        return JsonResponse({"erro": "Somente administradores podem cadastrar veículos."}, status=403)
     try:
         return JsonResponse(dados_produto(cadastrar(objeto(request))), status=201)
     except ValueError as erro:
@@ -33,7 +34,7 @@ def produtos(request):
 
 @require_GET
 def produto(request, pk):
-    p = Produto.objects.filter(pk=pk).first()
+    p = Produto.objects.filter(pk=pk, ativo=True).first()
     if p is None:
         return JsonResponse({"erro":"Veículo não encontrado."}, status=404)
     return JsonResponse(dados_produto(p))

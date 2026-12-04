@@ -1,0 +1,18 @@
+{% extends "loja/base.html" %}
+{% block title %}Painel administrativo · Vértice{% endblock %}
+{% block content %}
+<section class="wrap secao">
+  <h1>Painel administrativo</h1>
+  {% include "loja/backoffice/_nav.html" %}
+  <div class="admin-grid">
+    <article class="admin-kpi"><small>Veículos cadastrados</small><strong>{{ total_produtos }}</strong>
+      <p><a href="{% url 'backoffice_produtos' %}">Gerenciar produtos</a></p></article>
+    <article class="admin-kpi"><small>Veículos visíveis</small><strong>{{ ativos }}</strong>
+      <p><a href="{% url 'backoffice_produto_novo' %}">Cadastrar veículo</a></p></article>
+    <article class="admin-kpi"><small>Pedidos registrados</small><strong>{{ pedidos }}</strong>
+      <p><a href="{% url 'backoffice_pedidos' %}">Controlar pedidos</a></p></article>
+    <article class="admin-kpi"><small>Vendas</small><strong>R$</strong>
+      <p><a href="{% url 'backoffice_metricas' %}">Consultar métricas</a></p></article>
+  </div>
+</section>
+{% endblock %}

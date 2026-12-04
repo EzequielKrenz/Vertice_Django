@@ -1,0 +1,32 @@
+{% extends "loja/base.html" %}{% load moeda %}
+{% block title %}Métricas · Backoffice{% endblock %}
+{% block content %}
+<section class="wrap secao">
+  <h1>Métricas de vendas</h1>
+  {% include "loja/backoffice/_nav.html" %}
+  <form method="get" class="admin-filtro">
+    <div class="campo"><label for="periodo">Período</label>
+      <select name="periodo" id="periodo">
+        <option value="mensal" {% if periodo == "mensal" %}selected{% endif %}>Mensal</option>
+        <option value="anual" {% if periodo == "anual" %}selected{% endif %}>Anual</option>
+      </select></div>
+    <div class="campo"><label for="ano">Ano</label>
+      <select id="ano" name="ano">{% for valor in anos %}
+        <option value="{{ valor }}" {% if valor == ano %}selected{% endif %}>{{ valor }}</option>
+      {% endfor %}</select></div>
+    <div class="campo"><label for="mes">Mês (na visão mensal)</label>
+      <select id="mes" name="mes">{% for valor, rotulo in meses %}
+        <option value="{{ valor }}" {% if valor == mes %}selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}</select></div>
+    <button type="submit">Aplicar filtros</button>
+  </form>
+  <p class="admin-ajuda">Resultados do {% if periodo == "mensal" %}mês selecionado{% else %}ano selecionado{% endif %}.
+  Consideramos pedidos com pagamento confirmado e não cancelados, pela data de confirmação.</p>
+  <div class="admin-grid">
+    <article class="admin-kpi"><small>Quantidade de pedidos</small><strong>{{ quantidade_pedidos }}</strong></article>
+    <article class="admin-kpi"><small>Itens vendidos</small><strong>{{ itens_vendidos }}</strong></article>
+    <article class="admin-kpi"><small>Faturamento total</small><strong>{{ faturamento|reais }}</strong></article>
+    <article class="admin-kpi"><small>Ticket médio</small><strong>{{ ticket_medio|reais }}</strong></article>
+  </div>
+</section>
+{% endblock %}

@@ -23,6 +23,11 @@ class LojaTests(TestCase):
     def test_cadastro_busca_e_imagens(self):
         p = self.client.get("/api/produtos/1").json()
         p["nome"] = "Modelo de Teste"
+        self.assertEqual(self.post_json("/api/produtos", p).status_code, 403)
+        administrador = get_user_model().objects.create_user(
+            username="administrador-api", is_staff=True,
+        )
+        self.client.force_login(administrador)
         novo = self.post_json("/api/produtos", p)
         self.assertEqual(novo.status_code,201)
         self.assertTrue(Produto.objects.filter(pk=novo.json()["id"], nome="Modelo de Teste").exists())

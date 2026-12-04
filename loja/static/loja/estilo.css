@@ -70,3 +70,39 @@ input, select {
     border-color: #929292;
 }
 
+
+
+/* Backoffice — componentes reutilizáveis e responsivos */
+.admin-nav{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 28px}
+.admin-nav a{padding:9px 14px;border:1px solid var(--line);text-decoration:none;border-radius:4px}
+.admin-nav a:hover,.admin-nav a[aria-current="page"]{border-color:var(--green-text);background:var(--raised)}
+.admin-topo{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.admin-topo h1{margin:0}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:16px}
+.admin-kpi{padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:4px}
+.admin-kpi small{display:block;color:var(--muted);font-weight:600;margin-bottom:8px}
+.admin-kpi strong{font-size:clamp(1.6rem,3vw,2.3rem)}
+.admin-tabela-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:4px}
+.admin-tabela{width:100%;border-collapse:collapse;min-width:650px}
+.admin-tabela th,.admin-tabela td{padding:14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+.admin-tabela th{background:var(--raised);white-space:nowrap}
+.admin-tabela tr:last-child td{border-bottom:0}
+.admin-miniatura{width:94px;height:62px;object-fit:cover;border-radius:3px}
+.admin-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.admin-acoes form{margin:0}
+.admin-acoes button,.admin-acoes .botao{padding:8px 12px;font-size:.9rem}
+.admin-filtro{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin:20px 0}
+.admin-filtro .campo{flex:1;min-width:160px;margin:0}
+.admin-filtro button{align-self:end}
+.admin-formulario{max-width:800px}
+.admin-formulario .campo{margin-bottom:18px}
+.admin-formulario .campo input,.admin-formulario .campo textarea{width:100%}
+.admin-previews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.admin-previews img{width:100%;aspect-ratio:1.7;object-fit:cover}
+.admin-detalhes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.admin-historico{padding-left:20px}
+.admin-historico li{margin:10px 0}
+.admin-ajuda{color:var(--muted);font-size:.9rem}
+.admin-status{font-size:.9rem;color:var(--green-text);font-weight:700}
+.admin-status.inativo{color:var(--red-text)}
+@media(max-width:640px){.admin-previews{grid-template-columns:1fr}.admin-filtro{display:block}.admin-filtro .campo{margin-bottom:10px}}

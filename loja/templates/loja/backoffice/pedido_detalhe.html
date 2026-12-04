@@ -1,0 +1,54 @@
+{% extends "loja/base.html" %}{% load moeda %}
+{% block title %}Pedido #{{ pedido.pk }} · Backoffice{% endblock %}
+{% block content %}
+<section class="wrap secao">
+  <h1>Pedido #{{ pedido.pk }}</h1>
+  {% include "loja/backoffice/_nav.html" %}
+  <div class="admin-acoes" style="margin-bottom:20px">
+    <a class="botao botao-secundario" href="{% url 'backoffice_pedidos' %}">Voltar aos pedidos</a>
+    <a class="botao" href="{% url 'backoffice_etiqueta' pedido.pk %}">Etiqueta para impressão</a>
+  </div>
+  <div class="admin-detalhes">
+    <article class="painel">
+      <h2>Dados do pedido</h2>
+      <p><strong>Cliente:</strong> {{ pedido.nome }}<br>
+        <strong>E-mail:</strong> {{ pedido.email }}<br>
+        <strong>Data:</strong> {{ pedido.criado_em|date:"d/m/Y H:i" }}<br>
+        <strong>Pagamento:</strong> {{ pedido.pagamento }} · {{ pedido.parcelas }} parcela(s)<br>
+        <strong>Confirmado:</strong> {% if pedido.pagamento_confirmado_em %}{{ pedido.pagamento_confirmado_em|date:"d/m/Y H:i" }}{% else %}Não{% endif %}<br>
+        <strong>Total:</strong> {{ pedido.total|reais }}</p>
+      <h3>Endereço de envio</h3>
+      <p>{{ pedido.endereco.rua }}, {{ pedido.endereco.numero }}<br>
+        {{ pedido.endereco.bairro }} · {{ pedido.endereco.cidade }}/{{ pedido.endereco.uf }}<br>
+        CEP: {{ pedido.endereco.cep }}</p>
+      <h3>Itens</h3>
+      <ul>{% for item in pedido.itens.all %}
+        <li>{{ item.quantidade }} × {{ item.nome }} — {{ item.preco_unitario|reais }} cada</li>
+      {% endfor %}</ul>
+    </article>
+    <article class="painel">
+      <h2>Alterar status</h2>
+      <p><strong>Atual:</strong> {{ pedido.get_status_display }}</p>
+      <form method="post">{% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for campo in form %}
+          <div class="campo"><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            {{ campo }}{{ campo.errors }}</div>
+        {% endfor %}
+        <button type="submit">Salvar novo status</button>
+      </form>
+      <h3 class="espaco">Histórico de alterações</h3>
+      <ol class="admin-historico">
+        {% for registro in pedido.historico_status.all %}
+          <li>{{ registro.alterado_em|date:"d/m/Y H:i" }} —
+            {{ registro.status_anterior }} → {{ registro.status_novo }}<br>
+            <small>Por {{ registro.alterado_por.username }}</small>
+          </li>
+        {% empty %}
+          <li>Nenhuma mudança de status registrada.</li>
+        {% endfor %}
+      </ol>
+    </article>
+  </div>
+</section>
+{% endblock %}

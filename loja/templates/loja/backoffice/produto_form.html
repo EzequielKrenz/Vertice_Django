@@ -1,0 +1,33 @@
+{% extends "loja/base.html" %}
+{% block title %}{{ titulo }} · Backoffice{% endblock %}
+{% block content %}
+<section class="wrap secao">
+  <h1>{{ titulo }}</h1>
+  {% include "loja/backoffice/_nav.html" %}
+  <div class="painel admin-formulario">
+    <p class="admin-ajuda">Informe nome, categoria, valor, descrição e três imagens. Na edição, envie apenas as imagens que deseja substituir.</p>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for campo in form %}
+        <div class="campo">
+          <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+          {{ campo }}
+          {% if campo.help_text %}<small class="admin-ajuda">{{ campo.help_text }}</small>{% endif %}
+          {{ campo.errors }}
+        </div>
+      {% endfor %}
+      {% if produto %}
+        <p class="admin-ajuda">Imagens cadastradas atualmente:</p>
+        <div class="admin-previews">
+          {% for imagem in produto.imagens %}
+            <img src="{{ imagem }}" alt="Imagem atual {{ forloop.counter }} do veículo">
+          {% endfor %}
+        </div>
+      {% endif %}
+      <div class="admin-acoes"><button type="submit">Salvar veículo</button>
+        <a class="botao botao-secundario" href="{% url 'backoffice_produtos' %}">Cancelar</a></div>
+    </form>
+  </div>
+</section>
+{% endblock %}
